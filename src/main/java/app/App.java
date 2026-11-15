@@ -12,6 +12,7 @@ import app.view.ContactListView;
 import app.view.LoginView;
 import java.util.Map;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
@@ -36,7 +37,7 @@ public class App extends Application {
         AppConfig config = new AppConfig(port, 1500, 3000);
         UserProfileModel userModel = new UserProfileModel();
         ContactListModel contactListModel = new ContactListModel();
-        NetworkManager networkManager = new NetworkManager(config);
+        NetworkManager networkManager = new NetworkManager(config, Platform::runLater);
 
         LoginView loginView = new LoginView();
         ContactListView contactView = new ContactListView();

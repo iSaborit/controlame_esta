@@ -4,11 +4,11 @@ import app.AppConfig;
 import app.model.User;
 import app.network.handler.MessageHandler;
 import app.network.protocol.*;
-import javafx.application.Platform;
 
 import java.io.IOException;
 import java.net.*;
 import java.util.*;
+import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -25,6 +25,7 @@ public class NetworkManager implements NetworkService {
     private final List<NetworkListener> listeners = new ArrayList<>();
 
     private final PacketCodec codec;
+    private final Executor callbackExecutor;
     private final AtomicLong seq;
 
     record Pending(String username, long seq, List<ScheduledFuture<?>> todo) {
@@ -37,16 +38,22 @@ public class NetworkManager implements NetworkService {
             Executors.newSingleThreadScheduledExecutor();
 
     public NetworkManager(AppConfig config) {
-        this.config = config;
-        this.port = config.getPort();
-        this.codec = new UdpCodec();
-        this.seq = new AtomicLong();
+        this(config, new UdpCodec(), Runnable::run);
+    }
+
+    public NetworkManager(AppConfig config, Executor callbackExecutor) {
+        this(config, new UdpCodec(), callbackExecutor);
     }
 
     public NetworkManager(AppConfig config, PacketCodec codec) {
+        this(config, codec, Runnable::run);
+    }
+
+    public NetworkManager(AppConfig config, PacketCodec codec, Executor callbackExecutor) {
         this.config = config;
         this.port = config.getPort();
         this.codec = codec;
+        this.callbackExecutor = callbackExecutor != null ? callbackExecutor : Runnable::run;
         this.seq = new AtomicLong();
     }
 
@@ -82,7 +89,7 @@ public class NetworkManager implements NetworkService {
 
         pending.cancel(); // ← cancel timeout (and re-send)
         for (NetworkListener listener : listeners) {
-            Platform.runLater(() -> listener.onUsernameCheckResult(false));
+            this.callbackExecutor.execute(() -> listener.onUsernameCheckResult(false));
         }
     }
 
@@ -114,7 +121,7 @@ public class NetworkManager implements NetworkService {
             if (user == null) continue;
 
             for (NetworkListener listener : listeners) {
-                Platform.runLater(() -> listener.onPeerAnnounced(user));
+                this.callbackExecutor.execute(() -> listener.onPeerAnnounced(user));
             }
         }
     }
@@ -125,7 +132,7 @@ public class NetworkManager implements NetworkService {
             return;  // already resolved by a USERNAME_TAKEN
         }
         for (NetworkListener listener : listeners) {
-            Platform.runLater(() -> listener.onUsernameCheckResult(true));
+            this.callbackExecutor.execute(() -> listener.onUsernameCheckResult(true));
         }
     }
 
