@@ -1,15 +1,25 @@
 package app.network.handler;
 
 import app.model.User;
+import app.model.UserProfileModel;
 import app.network.NetworkListener;
+import app.network.NetworkService;
 import app.network.protocol.MessageEnvelope;
 import java.net.InetSocketAddress;
 
 public class PresenceAnnounceHandler implements MessageHandler {
     private final NetworkListener listener;
+    private final NetworkService networkService;
+    private final UserProfileModel userProfileModel;
+
+    public PresenceAnnounceHandler(NetworkListener listener, NetworkService networkService, UserProfileModel userProfileModel) {
+        this.listener = listener;
+        this.networkService = networkService;
+        this.userProfileModel = userProfileModel;
+    }
 
     public PresenceAnnounceHandler(NetworkListener listener) {
-        this.listener = listener;
+        this(listener, null, null);
     }
 
     @Override

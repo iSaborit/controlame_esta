@@ -36,9 +36,6 @@ public class NetworkManager implements NetworkService {
     private final ScheduledExecutorService requestScheduler =
             Executors.newSingleThreadScheduledExecutor();
 
-    private static final long NO_PENDING_DISCOVER = -1L;
-    private final AtomicLong pendingDiscoverSeq = new AtomicLong(NO_PENDING_DISCOVER);
-
     public NetworkManager(AppConfig config) {
         this.config = config;
         this.port = config.getPort();
@@ -51,6 +48,10 @@ public class NetworkManager implements NetworkService {
         this.port = config.getPort();
         this.codec = codec;
         this.seq = new AtomicLong();
+    }
+
+    public int getPort() {
+        return this.port;
     }
 
     public void registerHandler(MessageType type, MessageHandler handler) {
@@ -106,11 +107,6 @@ public class NetworkManager implements NetworkService {
     @Override
     public void onPresenceAck(Long inReplyTo, List<User> users) {
         if (inReplyTo == null || users == null || users.isEmpty()) {
-            return;
-        }
-
-        long pending = this.pendingDiscoverSeq.get();
-        if (pending == NO_PENDING_DISCOVER || inReplyTo != pending) {
             return;
         }
 
@@ -173,27 +169,25 @@ public class NetworkManager implements NetworkService {
 
     @Override
     public void sendDiscoverRequest(String localUserId) {
+        sendDiscoverRequest(localUserId, null);
+    }
+
+    @Override
+    public void sendDiscoverRequest(String localUserId, String username) {
         if (localUserId == null) return;
 
         long seqNb = this.seq.incrementAndGet();
-        this.pendingDiscoverSeq.set(seqNb);
 
-        MessageEnvelope request = MessageEnvelope.discover(localUserId, seqNb);
+        MessageEnvelope request = username != null
+                ? MessageEnvelope.discover(localUserId, seqNb, username)
+                : MessageEnvelope.discover(localUserId, seqNb);
 
         // Send the request 3 times, same method as for check username request:
         for (int i = 0; i < 3; i++) {
+            System.out.println("Sending discover req... " + (i+1));
             int delay = i * 400;
-            this.requestScheduler.schedule(() -> {
-                if (this.pendingDiscoverSeq.get() != seqNb) return;
-                sendBroadcast(request);
-            }, delay, TimeUnit.MILLISECONDS);
+            this.requestScheduler.schedule(() -> sendBroadcast(request), delay, TimeUnit.MILLISECONDS);
         }
-
-        this.requestScheduler.schedule(
-                () -> this.pendingDiscoverSeq.compareAndSet(seqNb, NO_PENDING_DISCOVER),
-                config.getDiscoveryTimeoutMs(),
-                TimeUnit.MILLISECONDS
-        );
     }
 
     @Override
@@ -303,15 +297,12 @@ public class NetworkManager implements NetworkService {
     }
 
     private void sendBroadcast(MessageEnvelope message) {
-        Set<InetAddress> broadcastAddresses = getBroadcastAddress();
-        if (broadcastAddresses.isEmpty()) {
-            InetAddress loopback = InetAddress.getLoopbackAddress();
-            System.err.println(
-                    "[NetworkManager] no broadcast address found, falling back to " + loopback.getHostAddress());
-            sendPacket(message, loopback, this.port);
-            return;
+        // Send to loopback ports 5000-5300 so any local instances can communicate
+        for (int p = 5000; p <= 5300; p++) {
+            sendPacket(message, InetAddress.getLoopbackAddress(), p);
         }
 
+        Set<InetAddress> broadcastAddresses = getBroadcastAddress();
         for (InetAddress address : broadcastAddresses) {
             sendPacket(message, address, this.port);
         }
@@ -319,11 +310,15 @@ public class NetworkManager implements NetworkService {
 
     private void processIncomingPacket(DatagramPacket packet) {
         Optional<MessageEnvelope> decoded = codec.decode(packet.getData(), packet.getLength());
-        if (decoded.isEmpty()) return;
+        if (decoded.isEmpty()) {
+            return;
+        }
 
         MessageEnvelope msg = decoded.get();
         MessageHandler handler = handlers.get(msg.type());
-        if (handler == null) return;
+        if (handler == null) {
+            return;
+        }
         try {
             handler.handle(msg, (InetSocketAddress) packet.getSocketAddress());
         } catch (Exception e) {

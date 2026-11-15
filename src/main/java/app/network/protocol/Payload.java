@@ -23,6 +23,10 @@ public record Payload(String username, String oldUsername, String newUsername, S
         return new Payload(username, null, null, by, null);
     }
 
+    public static Payload discover(String username) {
+        return new Payload(username, null, null, null, null);
+    }
+
     public static Payload discover() {
         return new Payload(null, null, null, null, null);
     }

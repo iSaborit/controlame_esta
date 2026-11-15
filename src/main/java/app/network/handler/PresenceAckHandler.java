@@ -50,10 +50,9 @@ public class PresenceAckHandler implements MessageHandler{
                 port = from.getPort();
                 lastSeen = System.currentTimeMillis();
             } else {
-                if (peer.ipAddress() == null) continue;
-                ipAddress = peer.ipAddress();
-                port = peer.port();
-                lastSeen = peer.lastSeen();
+                ipAddress = peer.ipAddress() != null ? peer.ipAddress() : from.getAddress();
+                port = peer.port() > 0 ? peer.port() : from.getPort();
+                lastSeen = peer.lastSeen() > 0 ? peer.lastSeen() : System.currentTimeMillis();
             }
 
             User user = new User(peer.id(), peer.username(), ipAddress);

@@ -18,7 +18,22 @@ import javafx.stage.Stage;
 public class App extends Application {
     @Override
     public void start(Stage primaryStage) {
-        AppConfig config = AppConfig.defaults();
+        int port = 5000;
+        var unnamedArgs = getParameters().getUnnamed();
+        if (!unnamedArgs.isEmpty()) {
+            try {
+                port = Integer.parseInt(unnamedArgs.get(0).trim());
+            } catch (NumberFormatException ignored) {}
+        } else {
+            String portProp = System.getProperty("port");
+            if (portProp != null && !portProp.trim().isEmpty()) {
+                try {
+                    port = Integer.parseInt(portProp.trim());
+                } catch (NumberFormatException ignored) {}
+            }
+        }
+
+        AppConfig config = new AppConfig(port, 1500, 3000);
         UserProfileModel userModel = new UserProfileModel();
         ContactListModel contactListModel = new ContactListModel();
         NetworkManager networkManager = new NetworkManager(config);
@@ -48,7 +63,10 @@ public class App extends Application {
             primaryStage.getScene().setRoot(loginView.getRoot());
         });
 
-        loginController.setOnLoginSuccess(() -> primaryStage.getScene().setRoot(contactView.getRoot()));
+        loginController.setOnLoginSuccess(() -> {
+            primaryStage.getScene().setRoot(contactView.getRoot());
+
+        });
 
         networkManager.startListening();
 

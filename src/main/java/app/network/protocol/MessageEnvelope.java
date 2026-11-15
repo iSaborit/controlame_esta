@@ -23,6 +23,10 @@ public record MessageEnvelope(int v, String alg, MessageType type, String from, 
         return of(MessageType.PRESENCE_ANNOUNCE, from, seq, null, Payload.announce(username));
     }
 
+    public static MessageEnvelope discover(String from, long seq, String username) {
+        return of(MessageType.DISCOVER_CONTACTS_REQ, from, seq, null, Payload.discover(username));
+    }
+
     public static MessageEnvelope discover(String from, long seq) {
         return of(MessageType.DISCOVER_CONTACTS_REQ, from, seq, null, Payload.discover());
     }

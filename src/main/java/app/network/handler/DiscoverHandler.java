@@ -14,22 +14,29 @@ import java.util.List;
 
 public class DiscoverHandler implements MessageHandler {
     private final NetworkService networkService;
-    private UserProfileModel userProfileModel;
-    private ContactListModel contactListModel;
+    private final UserProfileModel userProfileModel;
+    private final ContactListModel contactListModel;
+    private final NetworkListener contactListener;
 
     public DiscoverHandler(NetworkService networkService, UserProfileModel userProfileModel,
-                           ContactListModel contactListModel) {
+                           ContactListModel contactListModel, NetworkListener contactListener) {
         this.networkService = networkService;
         this.userProfileModel = userProfileModel;
         this.contactListModel = contactListModel;
+        this.contactListener = contactListener;
+    }
+
+    public DiscoverHandler(NetworkService networkService, UserProfileModel userProfileModel,
+                           ContactListModel contactListModel) {
+        this(networkService, userProfileModel, contactListModel, null);
     }
 
     @Override
     public void handle(MessageEnvelope msg, InetSocketAddress from) {
-        // answer PRESENCE_ACK, then listener.onPeerAnnounced(user)
         User me = userProfileModel.getCurrentUser();
-        if (me == null || !userProfileModel.isConnected()) return;
-        if (me.getId().equals(msg.from())) return; // ignore self-broadcast
+        if (me == null || !userProfileModel.isConnected() || me.getId().equals(msg.from())) {
+            return;
+        }
 
         long now = System.currentTimeMillis();
         List<Payload.PeerInfo> peers = new ArrayList<>();
@@ -45,5 +52,18 @@ public class DiscoverHandler implements MessageHandler {
         }
 
         networkService.sendPresenceAck(me.getId(), me.getUsername(), from, msg.seq(), peers);
+
+        // Also add the peer who sent the discover request to our contact list
+        if (contactListener != null) {
+            String requesterUsername = (msg.payload() != null && msg.payload().username() != null)
+                    ? msg.payload().username()
+                    : null;
+            if (requesterUsername != null) {
+                User sender = new User(msg.from(), requesterUsername, from.getAddress());
+                sender.setPort(from.getPort());
+                sender.setLastSeen(now);
+                contactListener.onPeerAnnounced(sender);
+            }
+        }
     }
 }

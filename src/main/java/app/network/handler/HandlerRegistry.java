@@ -17,9 +17,10 @@ public final class HandlerRegistry {
                                                          UserProfileModel userProfileModel,
                                                          ContactListModel contactListModel) {
         Map<MessageType, MessageHandler> handlers = new EnumMap<>(MessageType.class);
-        handlers.put(MessageType.PRESENCE_ANNOUNCE, new PresenceAnnounceHandler(contactListener));
+        handlers.put(MessageType.PRESENCE_ANNOUNCE,
+                new PresenceAnnounceHandler(contactListener, networkService, userProfileModel));
         handlers.put(MessageType.DISCOVER_CONTACTS_REQ,
-                new DiscoverHandler(networkService, userProfileModel, contactListModel));
+                new DiscoverHandler(networkService, userProfileModel, contactListModel, contactListener));
         handlers.put(MessageType.PRESENCE_ACK,
                 new PresenceAckHandler(networkService, userProfileModel));
         handlers.put(MessageType.USERNAME_TAKEN, new UsernameTakenHandler(networkService));

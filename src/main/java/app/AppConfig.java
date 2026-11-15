@@ -12,7 +12,14 @@ public class AppConfig {
     }
 
     public static AppConfig defaults() {
-        return new AppConfig(5000, 1500, 3000);
+        int port = 5000;
+        String portProp = System.getProperty("port");
+        if (portProp != null && !portProp.trim().isEmpty()) {
+            try {
+                port = Integer.parseInt(portProp.trim());
+            } catch (NumberFormatException ignored) {}
+        }
+        return new AppConfig(port, 1500, 3000);
     }
 
     public int getPort() {

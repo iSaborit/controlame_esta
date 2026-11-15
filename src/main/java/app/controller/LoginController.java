@@ -45,12 +45,13 @@ public class LoginController implements NetworkListener {
     }
 
     public void onUsernameValidated(String username) {
-        User me = new User(UUID.randomUUID().toString(), username, null); // UUID ici
+        User me = new User(UUID.randomUUID().toString(), username, null);
+        me.setPort(this.networkService.getPort());
         this.userModel.setCurrentUser(me);
         this.userModel.setConnected(true);
 
         this.networkService.startPresenceBroadcast(me);
-        this.networkService.sendDiscoverRequest(me.getId());
+        this.networkService.sendDiscoverRequest(me.getId(), me.getUsername());
 
         loginView.hideView(); // redondant?
         this.onLoginSuccess.run();

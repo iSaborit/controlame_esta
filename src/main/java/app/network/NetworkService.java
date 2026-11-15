@@ -13,6 +13,8 @@ public interface NetworkService {
 
     void sendDiscoverRequest(String localUserId);
 
+    void sendDiscoverRequest(String localUserId, String username);
+
     void sendUsernameChange(User user, String oldUsername, String newUsername);
 
     void sendDisconnect(User localUser);
@@ -32,4 +34,6 @@ public interface NetworkService {
     void sendPresenceAck(String responderId, String username, InetSocketAddress to, long forSeq, List<Payload.PeerInfo> peers);
 
     void onPresenceAck(Long inReplyTo, List<User> users);
+
+    int getPort();
 }
