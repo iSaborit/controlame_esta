@@ -5,12 +5,12 @@ import app.model.UserProfileModel;
 import app.model.UsernameValidator;
 import app.network.NetworkListener;
 import app.network.NetworkService;
-import app.view.LoginView;
+import app.view.ILoginView;
 
 import java.util.UUID;
 
 public class LoginController implements NetworkListener {
-    private LoginView loginView;
+    private ILoginView loginView;
     private UserProfileModel userModel;
     private NetworkService networkService;
     private String pendingUsername;
@@ -18,8 +18,9 @@ public class LoginController implements NetworkListener {
     private boolean loginPending;
 
     private Runnable onLoginSuccess;
+    private Runnable onLoginError;
 
-    public LoginController(LoginView loginView, UserProfileModel userModel, NetworkService networkService) {
+    public LoginController(ILoginView loginView, UserProfileModel userModel, NetworkService networkService) {
         this.loginView = loginView;
         this.userModel = userModel;
         this.networkService = networkService;
@@ -29,10 +30,17 @@ public class LoginController implements NetworkListener {
         this.onLoginSuccess = r;
     }
 
+    public void setOnLoginError(Runnable r) {
+        this.onLoginError = r;
+    }
+
     public void handleLoginSubmit(String requestedUsername) {
         // validate locally, then networkService.checkUsernameUniqueness(...)
         if (!UsernameValidator.isValid(requestedUsername)) {
             loginView.showError("Invalid username.");
+            if (onLoginError != null) {
+                this.onLoginError.run();
+            }
             return;
         }
 
@@ -54,10 +62,14 @@ public class LoginController implements NetworkListener {
         this.networkService.sendDiscoverRequest(me.getId(), me.getUsername());
 
         loginView.hideView(); // redondant?
+        assert this.onLoginSuccess != null : "onLoginSuccess must not be null";
         this.onLoginSuccess.run();
     }
 
     public void onUsernameRejected(String reason) {
+        if (onLoginError != null) {
+            this.onLoginError.run();
+        }
         loginView.showError(reason);
     }
 

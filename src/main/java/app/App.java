@@ -12,32 +12,16 @@ import app.view.ContactListView;
 import app.view.LoginView;
 import java.util.Map;
 import javafx.application.Application;
-import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 public class App extends Application {
     @Override
     public void start(Stage primaryStage) {
-        int port = 5000;
-        var unnamedArgs = getParameters().getUnnamed();
-        if (!unnamedArgs.isEmpty()) {
-            try {
-                port = Integer.parseInt(unnamedArgs.get(0).trim());
-            } catch (NumberFormatException ignored) {}
-        } else {
-            String portProp = System.getProperty("port");
-            if (portProp != null && !portProp.trim().isEmpty()) {
-                try {
-                    port = Integer.parseInt(portProp.trim());
-                } catch (NumberFormatException ignored) {}
-            }
-        }
-
-        AppConfig config = new AppConfig(port, 1500, 3000);
+        AppConfig config = AppConfig.defaults();
         UserProfileModel userModel = new UserProfileModel();
         ContactListModel contactListModel = new ContactListModel();
-        NetworkManager networkManager = new NetworkManager(config, Platform::runLater);
+        NetworkManager networkManager = new NetworkManager(config);
 
         LoginView loginView = new LoginView();
         ContactListView contactView = new ContactListView();
@@ -54,7 +38,13 @@ public class App extends Application {
         networkManager.registerAllHandlers(handlers);
 
         loginView.setOnLoginSubmit(loginController::handleLoginSubmit);
-        contactView.setOnChangeUsername(contactController::handleChangeUsername);
+        contactView.setOnChangeUsername(newName -> {
+            try {
+                contactController.handleChangeUsername(newName);
+            } catch (app.model.InvalidUsernameException e) {
+                // Error already shown on contactView
+            }
+        });
 
         contactView.setOnLogout(() -> {
             contactController.handleLogout();
@@ -66,7 +56,6 @@ public class App extends Application {
 
         loginController.setOnLoginSuccess(() -> {
             primaryStage.getScene().setRoot(contactView.getRoot());
-
         });
 
         networkManager.startListening();

@@ -7,7 +7,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 
-public class LoginView {
+public class LoginView implements ILoginView {
     private TextField usernameField;
     private Button submitButton;
     private Label errorLabel;

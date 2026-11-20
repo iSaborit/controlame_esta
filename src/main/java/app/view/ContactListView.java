@@ -14,7 +14,7 @@ import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
 
-public class ContactListView implements ContactListObserver {
+public class ContactListView implements ContactListObserver, IContactListView {
     private ListView<User> contactListView;
     private ObservableList<User> observableContacts;
     private final Button changeUsernameButton;

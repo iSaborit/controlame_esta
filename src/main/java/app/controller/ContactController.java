@@ -7,19 +7,19 @@ import app.model.InvalidUsernameException;
 import app.model.UsernameValidator;
 import app.network.NetworkListener;
 import app.network.NetworkService;
-import app.view.ContactListView;
+import app.view.IContactListView;
 
 import java.util.Objects;
 
 public class ContactController implements NetworkListener {
-    private ContactListView contactView;
+    private IContactListView contactView;
     private ContactListModel contactListModel;
     private UserProfileModel userModel;
     private NetworkService networkService;
 
     private String pendingUsernameToChange;
 
-    public ContactController(ContactListView contactView, ContactListModel contactListModel,
+    public ContactController(IContactListView contactView, ContactListModel contactListModel,
                              UserProfileModel userModel, NetworkService networkService) {
         this.contactView = contactView;
         this.contactListModel = contactListModel;
@@ -27,7 +27,7 @@ public class ContactController implements NetworkListener {
         this.networkService = networkService;
     }
 
-    public void handleChangeUsername(String newUsername) {
+    public void handleChangeUsername(String newUsername) throws InvalidUsernameException {
         // validate, then networkService.sendUsernameChange(...)
         User me = this.userModel.getCurrentUser();
         if (me == null || !this.userModel.isConnected()) return;
@@ -37,7 +37,7 @@ public class ContactController implements NetworkListener {
 
         if (!UsernameValidator.isValid(requested)) {
             this.contactView.showError("Invalid username.");
-            return;
+            throw new InvalidUsernameException("Invalid username.");
         }
 
         this.contactView.clearError();
