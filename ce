@@ -1,0 +1,47 @@
+#!/usr/bin/env lua
+
+local is_windows = package.config:sub(1, 1) == "\\"
+local mvn = is_windows and "mvn.cmd" or "mvn"
+
+local is_cli = false
+local is_test = false
+local port = nil
+local pass_args = {}
+
+local i = 1
+while i <= #arg do
+    local a = arg[i]
+    if a == "--test" then
+        is_test = true
+    elseif a == "--cli" then
+        is_cli = true
+        table.insert(pass_args, a)
+    elseif a == "-p" or a == "--port" then
+        i = i + 1
+        port = arg[i]
+    else
+        table.insert(pass_args, a)
+    end
+    i = i + 1
+end
+
+local port_flag = port and string.format("-Dport=%s ", port) or ""
+local args_str = table.concat(pass_args, " ")
+
+local cmd
+if is_test then
+    if is_windows then
+        cmd = string.format('start /B "" %s test && lua e2e_test.lua', mvn)
+    else
+        cmd = string.format('%s test & p1=$!; lua e2e_test.lua & p2=$!; wait $p1; s1=$?; wait $p2; s2=$?; exit $((s1 != 0 || s2 != 0))', mvn)
+    end
+elseif is_cli then
+    cmd = string.format('%s -q %sexec:java -Dexec.mainClass="app.Main" -Dexec.args="%s"', mvn, port_flag, args_str)
+elseif #args_str > 0 then
+    cmd = string.format('%s -q %sjavafx:run -Djavafx.args="%s"', mvn, port_flag, args_str)
+else
+    cmd = string.format("%s -q %sjavafx:run", mvn, port_flag)
+end
+
+local ok, _, code = os.execute(cmd)
+os.exit(type(ok) == "number" and ok or (code or 0))
