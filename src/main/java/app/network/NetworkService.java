@@ -31,7 +31,8 @@ public interface NetworkService {
 
     void sendUsernameTaken(InetSocketAddress to, long forSeq, String requestedUsername, String by, String responderId);
 
-    void sendPresenceAck(String responderId, String username, InetSocketAddress to, long forSeq, List<Payload.PeerInfo> peers);
+    void sendPresenceAck(String responderId, String username, InetSocketAddress to, long forSeq,
+            List<Payload.PeerInfo> peers);
 
     void onPresenceAck(Long inReplyTo, List<User> users);
 

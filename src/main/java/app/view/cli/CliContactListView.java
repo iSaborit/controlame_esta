@@ -9,7 +9,7 @@ import java.util.Optional;
 public class CliContactListView implements ContactListObserver, IContactListView {
     private CliConsole cli;
 
-    public CliContactListView () {
+    public CliContactListView() {
         cli = new CliConsole(System.in, System.out, System.err);
     }
 

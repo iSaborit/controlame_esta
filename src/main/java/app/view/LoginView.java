@@ -25,7 +25,8 @@ public class LoginView implements ILoginView {
     public void setOnLoginSubmit(Consumer<String> handler) {
         this.onLoginSubmit = handler;
         this.submitButton.setOnAction(event -> {
-            if (this.onLoginSubmit == null) return;
+            if (this.onLoginSubmit == null)
+                return;
             this.onLoginSubmit.accept(getUsernameInput());
         });
     }

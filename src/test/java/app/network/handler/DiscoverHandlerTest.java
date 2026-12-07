@@ -97,16 +97,13 @@ public class DiscoverHandlerTest {
         }
 
         @Override
-        public void onPeerRenamed(String userId, String newName) {
-        }
+        public void onPeerRenamed(String userId, String newName) {}
 
         @Override
-        public void onPeerDisconnected(String userId) {
-        }
+        public void onPeerDisconnected(String userId) {}
 
         @Override
-        public void onUsernameCheckResult(boolean available) {
-        }
+        public void onUsernameCheckResult(boolean available) {}
     }
 
     private static class MockNetworkService implements NetworkService {
@@ -127,57 +124,44 @@ public class DiscoverHandlerTest {
         }
 
         @Override
-        public void checkUsernameUniqueness(String username) {
-        }
+        public void checkUsernameUniqueness(String username) {}
 
         @Override
-        public void startPresenceBroadcast(User localUser) {
-        }
+        public void startPresenceBroadcast(User localUser) {}
 
         @Override
-        public void sendDiscoverRequest(String localUserId) {
-        }
+        public void sendDiscoverRequest(String localUserId) {}
 
         @Override
-        public void sendDiscoverRequest(String localUserId, String username) {
-        }
+        public void sendDiscoverRequest(String localUserId, String username) {}
 
         @Override
-        public void sendUsernameChange(User user, String oldUsername, String newUsername) {
-        }
+        public void sendUsernameChange(User user, String oldUsername, String newUsername) {}
 
         @Override
-        public void sendDisconnect(User localUser) {
-        }
+        public void sendDisconnect(User localUser) {}
 
         @Override
-        public void startListening() {
-        }
+        public void startListening() {}
 
         @Override
-        public void stopListening() {
-        }
+        public void stopListening() {}
 
         @Override
-        public void addNetworkListener(NetworkListener listener) {
-        }
+        public void addNetworkListener(NetworkListener listener) {}
 
         @Override
-        public void removeNetworkListener(NetworkListener listener) {
-        }
+        public void removeNetworkListener(NetworkListener listener) {}
 
         @Override
-        public void onUsernameTaken(String username, Long inReplyTo) {
-        }
+        public void onUsernameTaken(String username, Long inReplyTo) {}
 
         @Override
         public void sendUsernameTaken(InetSocketAddress to, long forSeq, String requestedUsername, String by,
-                String responderId) {
-        }
+                String responderId) {}
 
         @Override
-        public void onPresenceAck(Long inReplyTo, List<User> users) {
-        }
+        public void onPresenceAck(Long inReplyTo, List<User> users) {}
 
         @Override
         public int getPort() {

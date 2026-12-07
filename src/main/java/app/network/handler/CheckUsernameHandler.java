@@ -14,9 +14,8 @@ public class CheckUsernameHandler implements MessageHandler {
     ContactListModel contactListModel;
     NetworkService networkService;
 
-    public CheckUsernameHandler(
-            UserProfileModel userProfileModel, ContactListModel contactListModel, NetworkService networkService
-    ) {
+    public CheckUsernameHandler(UserProfileModel userProfileModel, ContactListModel contactListModel,
+            NetworkService networkService) {
         this.contactListModel = contactListModel;
         this.userProfileModel = userProfileModel;
         this.networkService = networkService;

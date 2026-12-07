@@ -9,7 +9,6 @@ import app.network.NetworkManager;
 import app.network.handler.HandlerRegistry;
 import app.network.handler.MessageHandler;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;

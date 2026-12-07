@@ -19,7 +19,7 @@ public class DiscoverHandler implements MessageHandler {
     private final NetworkListener contactListener;
 
     public DiscoverHandler(NetworkService networkService, UserProfileModel userProfileModel,
-                           ContactListModel contactListModel, NetworkListener contactListener) {
+            ContactListModel contactListModel, NetworkListener contactListener) {
         this.networkService = networkService;
         this.userProfileModel = userProfileModel;
         this.contactListModel = contactListModel;
@@ -27,7 +27,7 @@ public class DiscoverHandler implements MessageHandler {
     }
 
     public DiscoverHandler(NetworkService networkService, UserProfileModel userProfileModel,
-                           ContactListModel contactListModel) {
+            ContactListModel contactListModel) {
         this(networkService, userProfileModel, contactListModel, null);
     }
 
@@ -46,7 +46,8 @@ public class DiscoverHandler implements MessageHandler {
 
         // add my contacts to the list
         for (User contact : List.copyOf(contactListModel.getContacts())) {
-            if (contact.getId().equals(me.getId())) continue;
+            if (contact.getId().equals(me.getId()))
+                continue;
             peers.add(new Payload.PeerInfo(contact.getId(), contact.getUsername(), contact.getLastSeen(),
                     contact.getIpAddress(), contact.getPort()));
         }

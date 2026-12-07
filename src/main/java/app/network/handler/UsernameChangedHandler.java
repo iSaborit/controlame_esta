@@ -14,7 +14,8 @@ public class UsernameChangedHandler implements MessageHandler {
     @Override
     public void handle(MessageEnvelope msg, InetSocketAddress from) {
         // listener.onPeerRenamed(senderId, newName)
-        if (msg.payload() == null || msg.payload().newUsername() == null) return;
+        if (msg.payload() == null || msg.payload().newUsername() == null)
+            return;
 
         this.listener.onPeerRenamed(msg.from(), msg.payload().newUsername());
     }

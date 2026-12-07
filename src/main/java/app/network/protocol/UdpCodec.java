@@ -1,9 +1,9 @@
-// Rustacean filosophical decitions: 
-// Instead of throwing runtime exceptions, 
+// Rustacean filosophical decitions:
+// Instead of throwing runtime exceptions,
 // we return an optional (it adds overhead, yes, but negligable
 // when we consider network + jsonification)
 //
-// We avoid NullPointerException. 
+// We avoid NullPointerException.
 
 package app.network.protocol;
 

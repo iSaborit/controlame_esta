@@ -20,7 +20,7 @@ public class ContactController implements NetworkListener {
     private String pendingUsernameToChange;
 
     public ContactController(IContactListView contactView, ContactListModel contactListModel,
-                             UserProfileModel userModel, NetworkService networkService) {
+            UserProfileModel userModel, NetworkService networkService) {
         this.contactView = contactView;
         this.contactListModel = contactListModel;
         this.userModel = userModel;
@@ -30,10 +30,12 @@ public class ContactController implements NetworkListener {
     public void handleChangeUsername(String newUsername) throws InvalidUsernameException {
         // validate, then networkService.sendUsernameChange(...)
         User me = this.userModel.getCurrentUser();
-        if (me == null || !this.userModel.isConnected()) return;
+        if (me == null || !this.userModel.isConnected())
+            return;
 
         String requested = newUsername == null ? "" : newUsername;
-        if (requested.isEmpty() || requested.equals(me.getUsername())) return;
+        if (requested.isEmpty() || requested.equals(me.getUsername()))
+            return;
 
         if (!UsernameValidator.isValid(requested)) {
             this.contactView.showError("Invalid username.");
@@ -63,7 +65,8 @@ public class ContactController implements NetworkListener {
 
     @Override
     public void onPeerAnnounced(User user) {
-        if (user == null || !this.userModel.isConnected()) return;
+        if (user == null || !this.userModel.isConnected())
+            return;
 
         User me = this.userModel.getCurrentUser();
         if (me != null && Objects.equals(me.getId(), user.getId())) {
@@ -75,13 +78,15 @@ public class ContactController implements NetworkListener {
 
     @Override
     public void onPeerRenamed(String userId, String newName) {
-        if (!this.userModel.isConnected()) return;
+        if (!this.userModel.isConnected())
+            return;
         this.contactListModel.updateContactUsername(userId, newName);
     }
 
     @Override
     public void onPeerDisconnected(String userId) {
-        if (!this.userModel.isConnected()) return;
+        if (!this.userModel.isConnected())
+            return;
         this.contactListModel.removeContact(userId);
     }
 
@@ -101,7 +106,8 @@ public class ContactController implements NetworkListener {
         }
 
         User me = this.userModel.getCurrentUser();
-        if (me == null) return;
+        if (me == null)
+            return;
 
         String oldUsername = me.getUsername();
         try {

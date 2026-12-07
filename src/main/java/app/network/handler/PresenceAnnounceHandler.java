@@ -12,7 +12,8 @@ public class PresenceAnnounceHandler implements MessageHandler {
     private final NetworkService networkService;
     private final UserProfileModel userProfileModel;
 
-    public PresenceAnnounceHandler(NetworkListener listener, NetworkService networkService, UserProfileModel userProfileModel) {
+    public PresenceAnnounceHandler(NetworkListener listener, NetworkService networkService,
+            UserProfileModel userProfileModel) {
         this.listener = listener;
         this.networkService = networkService;
         this.userProfileModel = userProfileModel;
@@ -25,7 +26,8 @@ public class PresenceAnnounceHandler implements MessageHandler {
     @Override
     public void handle(MessageEnvelope msg, InetSocketAddress from) {
         // build User from msg + from, then listener.onPeerAnnounced(user)
-        if (msg.payload() == null || msg.payload().username() == null) return;
+        if (msg.payload() == null || msg.payload().username() == null)
+            return;
 
         User user = new User(msg.from(), msg.payload().username(), from.getAddress());
         user.setPort(from.getPort());

@@ -2,7 +2,6 @@ package app.network.handler;
 
 import app.model.User;
 import app.model.UserProfileModel;
-import app.network.NetworkListener;
 import app.network.NetworkService;
 import app.network.protocol.MessageEnvelope;
 import app.network.protocol.Payload;
@@ -12,7 +11,7 @@ import java.net.InetSocketAddress;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PresenceAckHandler implements MessageHandler{
+public class PresenceAckHandler implements MessageHandler {
     private final NetworkService networkService;
     private final UserProfileModel userProfileModel;
 
@@ -23,8 +22,8 @@ public class PresenceAckHandler implements MessageHandler{
 
     @Override
     public void handle(MessageEnvelope msg, InetSocketAddress from) {
-        if (msg.payload() == null || msg.payload().peers() == null || msg.payload().peers().isEmpty() ||
-                msg.inReplyTo() == null) {
+        if (msg.payload() == null || msg.payload().peers() == null || msg.payload().peers().isEmpty()
+                || msg.inReplyTo() == null) {
             return;
         }
 
@@ -36,8 +35,8 @@ public class PresenceAckHandler implements MessageHandler{
         List<User> users = new ArrayList<>();
 
         for (Payload.PeerInfo peer : msg.payload().peers()) {
-            if (peer == null || peer.id() == null || peer.id().isEmpty() ||
-                    peer.username() == null || peer.username().isEmpty() || peer.id().equals(me.getId())) {
+            if (peer == null || peer.id() == null || peer.id().isEmpty() || peer.username() == null
+                    || peer.username().isEmpty() || peer.id().equals(me.getId())) {
                 continue;
             }
 

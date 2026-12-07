@@ -6,6 +6,7 @@ public class UsernameChangedHandlerTest {
 
     @Test
     public void handleUsernameChangedNotifiesListener() {
-        // TODO: mock NetworkListener and assert onPeerRenamed(userId, newName) is called
+        // TODO: mock NetworkListener and assert onPeerRenamed(userId, newName) is
+        // called
     }
 }

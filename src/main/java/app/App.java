@@ -28,13 +28,14 @@ public class App extends Application {
         contactListModel.addObserver(contactView);
 
         LoginController loginController = new LoginController(loginView, userModel, networkManager);
-        ContactController contactController = new ContactController(contactView, contactListModel, userModel, networkManager);
+        ContactController contactController = new ContactController(contactView, contactListModel, userModel,
+                networkManager);
 
         // Flow: network -> controller -> model -> view (no direct network -> model)
         networkManager.addNetworkListener(loginController);
         networkManager.addNetworkListener(contactController);
-        Map<MessageType, MessageHandler> handlers = HandlerRegistry.build(contactController, networkManager,
-                userModel, contactListModel);
+        Map<MessageType, MessageHandler> handlers = HandlerRegistry.build(contactController, networkManager, userModel,
+                contactListModel);
         networkManager.registerAllHandlers(handlers);
 
         loginView.setOnLoginSubmit(loginController::handleLoginSubmit);

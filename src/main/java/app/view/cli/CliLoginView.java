@@ -14,8 +14,9 @@ public class CliLoginView implements ILoginView {
     }
 
     public void showWelcome() {
-        cli.println(CliConsole.CYAN + CliConsole.BOLD + "=== Welcome to Controlame Esta, where Ursula cannot control. ===" + CliConsole.RESET);
-                cli.println("Enter your username: ");
+        cli.println(CliConsole.CYAN + CliConsole.BOLD
+                + "=== Welcome to Controlame Esta, where Ursula cannot control. ===" + CliConsole.RESET);
+        cli.println("Enter your username: ");
     }
 
     public String getUsernameInput() {

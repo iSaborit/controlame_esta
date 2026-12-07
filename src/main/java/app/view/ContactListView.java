@@ -49,7 +49,9 @@ public class ContactListView implements ContactListObserver, IContactListView {
     public void setOnChangeUsername(Consumer<String> handler) {
         this.onChangeUsername = handler;
         this.changeUsernameButton.setOnAction(event -> {
-            if (this.onChangeUsername == null) { return; }
+            if (this.onChangeUsername == null) {
+                return;
+            }
             TextInputDialog dialog = new TextInputDialog();
             dialog.setTitle("New Username");
             dialog.setHeaderText("Enter new username:");
@@ -61,13 +63,16 @@ public class ContactListView implements ContactListObserver, IContactListView {
     public void setOnLogout(Runnable handler) {
         this.onLogout = handler;
         this.logoutButton.setOnAction(event -> {
-            if (this.onLogout == null) { return; }
+            if (this.onLogout == null) {
+                return;
+            }
             this.onLogout.run();
         });
     }
 
     public void displayContacts(List<User> contacts) {
-        if (contacts == null) return;
+        if (contacts == null)
+            return;
         Platform.runLater(() -> this.observableContacts.setAll(contacts));
     }
 
@@ -82,9 +87,8 @@ public class ContactListView implements ContactListObserver, IContactListView {
     @Override
     public void onContactAdded(User user) {
         Platform.runLater(() -> {
-            boolean exists = this.observableContacts.stream().anyMatch(
-                    contact -> Objects.equals(contact.getId(), user.getId())
-            );
+            boolean exists = this.observableContacts.stream()
+                    .anyMatch(contact -> Objects.equals(contact.getId(), user.getId()));
             if (!exists) {
                 this.observableContacts.add(user);
             }

@@ -9,7 +9,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import app.model.ContactListModel;
-import app.model.ContactListModelTest;
 import app.model.InvalidUsernameException;
 import app.model.User;
 import app.model.UserProfileModel;
@@ -62,12 +61,10 @@ public class ContactControllerTest {
     private class MockContactListView implements IContactListView {
 
         @Override
-        public void showError(String message) {
-        }
+        public void showError(String message) {}
 
         @Override
-        public void clearError() {
-        }
+        public void clearError() {}
 
     }
 
@@ -84,16 +81,13 @@ public class ContactControllerTest {
         }
 
         @Override
-        public void startPresenceBroadcast(User localUser) {
-        }
+        public void startPresenceBroadcast(User localUser) {}
 
         @Override
-        public void sendDiscoverRequest(String localUserId) {
-        }
+        public void sendDiscoverRequest(String localUserId) {}
 
         @Override
-        public void sendDiscoverRequest(String localUserId, String username) {
-        }
+        public void sendDiscoverRequest(String localUserId, String username) {}
 
         @Override
         public void sendUsernameChange(User user, String oldUsername, String newUsername) {
@@ -107,42 +101,33 @@ public class ContactControllerTest {
         }
 
         @Override
-        public void sendDisconnect(User localUser) {
-        }
+        public void sendDisconnect(User localUser) {}
 
         @Override
-        public void startListening() {
-        }
+        public void startListening() {}
 
         @Override
-        public void stopListening() {
-        }
+        public void stopListening() {}
 
         @Override
-        public void addNetworkListener(NetworkListener listener) {
-        }
+        public void addNetworkListener(NetworkListener listener) {}
 
         @Override
-        public void removeNetworkListener(NetworkListener listener) {
-        }
+        public void removeNetworkListener(NetworkListener listener) {}
 
         @Override
-        public void onUsernameTaken(String username, Long inReplyTo) {
-        }
+        public void onUsernameTaken(String username, Long inReplyTo) {}
 
         @Override
         public void sendUsernameTaken(InetSocketAddress to, long forSeq, String requestedUsername, String by,
-                String responderId) {
-        }
+                String responderId) {}
 
         @Override
         public void sendPresenceAck(String responderId, String username, InetSocketAddress to, long forSeq,
-                List<PeerInfo> peers) {
-        }
+                List<PeerInfo> peers) {}
 
         @Override
-        public void onPresenceAck(Long inReplyTo, List<User> users) {
-        }
+        public void onPresenceAck(Long inReplyTo, List<User> users) {}
 
         @Override
         public int getPort() {

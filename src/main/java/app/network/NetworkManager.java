@@ -29,13 +29,14 @@ public class NetworkManager implements NetworkService {
     private final AtomicLong seq;
 
     record Pending(String username, long seq, List<ScheduledFuture<?>> todo) {
-        void cancel() { todo.forEach(t -> t.cancel(false)); }
+        void cancel() {
+            todo.forEach(t -> t.cancel(false));
+        }
     }
 
     private final AtomicReference<Pending> pendingUsernameCheck = new AtomicReference<>();
 
-    private final ScheduledExecutorService requestScheduler =
-            Executors.newSingleThreadScheduledExecutor();
+    private final ScheduledExecutorService requestScheduler = Executors.newSingleThreadScheduledExecutor();
 
     public NetworkManager(AppConfig config) {
         this(config, new UdpCodec(), Runnable::run);
@@ -82,10 +83,14 @@ public class NetworkManager implements NetworkService {
     @Override
     public void onUsernameTaken(String username, Long inReplyTo) {
         Pending pending = this.pendingUsernameCheck.get();
-        if (pending == null) return;
-        if (inReplyTo == null || inReplyTo != pending.seq()) return; // not our request
-        if (username == null || !username.equalsIgnoreCase(pending.username())) return;
-        if (!this.pendingUsernameCheck.compareAndSet(pending, null)) return; // already resolved
+        if (pending == null)
+            return;
+        if (inReplyTo == null || inReplyTo != pending.seq())
+            return; // not our request
+        if (username == null || !username.equalsIgnoreCase(pending.username()))
+            return;
+        if (!this.pendingUsernameCheck.compareAndSet(pending, null))
+            return; // already resolved
 
         pending.cancel(); // ← cancel timeout (and re-send)
         for (NetworkListener listener : listeners) {
@@ -94,18 +99,19 @@ public class NetworkManager implements NetworkService {
     }
 
     @Override
-    public void sendUsernameTaken(InetSocketAddress to, long forSeq, String requestedUsername,
-                                  String by, String responderId) {
-        MessageEnvelope reply = MessageEnvelope.taken(
-                responderId, this.seq.incrementAndGet(), forSeq, requestedUsername, by
-        );
+    public void sendUsernameTaken(InetSocketAddress to, long forSeq, String requestedUsername, String by,
+            String responderId) {
+        MessageEnvelope reply = MessageEnvelope.taken(responderId, this.seq.incrementAndGet(), forSeq,
+                requestedUsername, by);
 
         sendPacket(reply, to.getAddress(), to.getPort());
     }
 
     @Override
-    public void sendPresenceAck(String responderId, String username, InetSocketAddress to, long forSeq, List<Payload.PeerInfo> peers) {
-        if (to == null || peers == null || peers.isEmpty()) return;
+    public void sendPresenceAck(String responderId, String username, InetSocketAddress to, long forSeq,
+            List<Payload.PeerInfo> peers) {
+        if (to == null || peers == null || peers.isEmpty())
+            return;
 
         MessageEnvelope reply = MessageEnvelope.ack(responderId, this.seq.incrementAndGet(), forSeq, username, peers);
         sendPacket(reply, to.getAddress(), to.getPort());
@@ -118,7 +124,8 @@ public class NetworkManager implements NetworkService {
         }
 
         for (User user : users) {
-            if (user == null) continue;
+            if (user == null)
+                continue;
 
             for (NetworkListener listener : listeners) {
                 this.callbackExecutor.execute(() -> listener.onPeerAnnounced(user));
@@ -129,7 +136,7 @@ public class NetworkManager implements NetworkService {
     private void expireUsernameCheck() {
         Pending pending = this.pendingUsernameCheck.get();
         if (pending == null || !this.pendingUsernameCheck.compareAndSet(pending, null)) {
-            return;  // already resolved by a USERNAME_TAKEN
+            return; // already resolved by a USERNAME_TAKEN
         }
         for (NetworkListener listener : listeners) {
             this.callbackExecutor.execute(() -> listener.onUsernameCheckResult(true));
@@ -137,8 +144,8 @@ public class NetworkManager implements NetworkService {
     }
 
     /**
-     * Async check per sequence diagram: broadcasts CHECK_USERNAME_REQ,
-     * waits ~1.5s; result arrives via NetworkListener.onUsernameCheckResult.
+     * Async check per sequence diagram: broadcasts CHECK_USERNAME_REQ, waits ~1.5s;
+     * result arrives via NetworkListener.onUsernameCheckResult.
      */
     @Override
     public void checkUsernameUniqueness(String username) {
@@ -150,21 +157,18 @@ public class NetworkManager implements NetworkService {
         for (int i = 0; i < 3; i++) {
             int delay = i * 400;
             todo.add(this.requestScheduler.schedule(() -> {
-                        MessageEnvelope request = MessageEnvelope.checkRequest(requesterId, seqNb, username);
-                        sendBroadcast(request);
-                    },
-                    delay, TimeUnit.MILLISECONDS
-            ));
+                MessageEnvelope request = MessageEnvelope.checkRequest(requesterId, seqNb, username);
+                sendBroadcast(request);
+            }, delay, TimeUnit.MILLISECONDS));
         }
 
-        todo.add(this.requestScheduler.schedule(
-                () -> this.expireUsernameCheck(),
-                config.getUsernameCheckTimeoutMs(), TimeUnit.MILLISECONDS
-        ));
+        todo.add(this.requestScheduler.schedule(() -> this.expireUsernameCheck(), config.getUsernameCheckTimeoutMs(),
+                TimeUnit.MILLISECONDS));
 
         // only one check at a time
         Pending previous = this.pendingUsernameCheck.getAndSet(new Pending(username, seqNb, todo));
-        if (previous != null) previous.cancel();
+        if (previous != null)
+            previous.cancel();
     }
 
     @Override
@@ -181,7 +185,8 @@ public class NetworkManager implements NetworkService {
 
     @Override
     public void sendDiscoverRequest(String localUserId, String username) {
-        if (localUserId == null) return;
+        if (localUserId == null)
+            return;
 
         long seqNb = this.seq.incrementAndGet();
 
@@ -191,7 +196,7 @@ public class NetworkManager implements NetworkService {
 
         // Send the request 3 times, same method as for check username request:
         for (int i = 0; i < 3; i++) {
-            System.out.println("Sending discover req... " + (i+1));
+            System.out.println("Sending discover req... " + (i + 1));
             int delay = i * 400;
             this.requestScheduler.schedule(() -> sendBroadcast(request), delay, TimeUnit.MILLISECONDS);
         }
@@ -263,15 +268,13 @@ public class NetworkManager implements NetworkService {
 
     private void sendPacket(MessageEnvelope message, InetAddress destinationAddress, int destinationPort) {
         Optional<byte[]> bytesToSend = codec.encode(message);
-        if (bytesToSend.isEmpty()) return;
+        if (bytesToSend.isEmpty())
+            return;
 
         try {
             // On prépare le paquet UDP
-            DatagramPacket outPacket = new DatagramPacket(
-                    bytesToSend.get(),
-                    bytesToSend.get().length,
-                    destinationAddress,
-                    destinationPort);
+            DatagramPacket outPacket = new DatagramPacket(bytesToSend.get(), bytesToSend.get().length,
+                    destinationAddress, destinationPort);
 
             // On l'envoie sur le socket UDP existant
             if (udpSocket != null && !udpSocket.isClosed()) {
@@ -287,7 +290,8 @@ public class NetworkManager implements NetworkService {
 
         try {
             for (NetworkInterface ni : Collections.list(NetworkInterface.getNetworkInterfaces())) {
-                if (!ni.isUp() || ni.isLoopback() || ni.isPointToPoint()) continue;
+                if (!ni.isUp() || ni.isLoopback() || ni.isPointToPoint())
+                    continue;
 
                 for (InterfaceAddress ia : ni.getInterfaceAddresses()) {
                     InetAddress broadcast = ia.getBroadcast();

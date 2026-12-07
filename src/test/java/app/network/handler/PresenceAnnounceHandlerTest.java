@@ -37,14 +37,7 @@ public class PresenceAnnounceHandlerTest {
         MockNetworkListener mockListener = new MockNetworkListener();
         PresenceAnnounceHandler handler = new PresenceAnnounceHandler(mockListener);
 
-        MessageEnvelope msg = new MessageEnvelope(
-                1,
-                "1.0",
-                MessageType.PRESENCE_ANNOUNCE,
-                "uuid-123",
-                1L,
-                null,
-                1000L,
+        MessageEnvelope msg = new MessageEnvelope(1, "1.0", MessageType.PRESENCE_ANNOUNCE, "uuid-123", 1L, null, 1000L,
                 new Payload("alice", null, null, null, null));
         InetSocketAddress from = new InetSocketAddress("127.0.0.1", 5050);
 
@@ -61,14 +54,7 @@ public class PresenceAnnounceHandlerTest {
         MockNetworkListener mockListener = new MockNetworkListener();
         PresenceAnnounceHandler handler = new PresenceAnnounceHandler(mockListener);
 
-        MessageEnvelope msg = new MessageEnvelope(
-                1,
-                "1.0",
-                MessageType.PRESENCE_ANNOUNCE,
-                "uuid-123",
-                1L,
-                null,
-                1000L,
+        MessageEnvelope msg = new MessageEnvelope(1, "1.0", MessageType.PRESENCE_ANNOUNCE, "uuid-123", 1L, null, 1000L,
                 null);
         InetSocketAddress from = new InetSocketAddress("127.0.0.1", 5050);
 

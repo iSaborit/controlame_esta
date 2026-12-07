@@ -90,7 +90,8 @@ public class LoginController implements NetworkListener {
 
     @Override
     public void onUsernameCheckResult(boolean available) {
-        if (!this.loginPending) return; // ignore no-login requests (e.g. rename request)
+        if (!this.loginPending)
+            return; // ignore no-login requests (e.g. rename request)
         this.loginPending = false;
 
         loginView.setSubmitDisabled(false); // re-activate button

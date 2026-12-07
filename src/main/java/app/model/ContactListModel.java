@@ -14,7 +14,8 @@ public class ContactListModel {
     }
 
     public void addContact(User user) {
-        if (user == null || user.getId() == null) return;
+        if (user == null || user.getId() == null)
+            return;
 
         User existing = null;
         for (User contact : this.activeContacts) {
@@ -62,7 +63,8 @@ public class ContactListModel {
     }
 
     public void removeContact(String userId) {
-        if (userId == null) return;
+        if (userId == null)
+            return;
 
         User removed = null;
         for (User contact : this.activeContacts) {
@@ -71,7 +73,8 @@ public class ContactListModel {
                 break;
             }
         }
-        if (removed == null) return;
+        if (removed == null)
+            return;
 
         this.activeContacts.remove(removed);
         notifyContactRemoved(removed);
