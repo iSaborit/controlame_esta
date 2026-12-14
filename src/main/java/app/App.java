@@ -2,6 +2,8 @@ package app;
 
 import app.controller.ContactController;
 import app.controller.LoginController;
+import app.db.Database;
+import app.db.MockDataSeeder;
 import app.model.ContactListModel;
 import app.model.UserProfileModel;
 import app.network.protocol.MessageType;
@@ -19,6 +21,16 @@ public class App extends Application {
     @Override
     public void start(Stage primaryStage) {
         AppConfig config = AppConfig.defaults();
+        if (config.getMockMode() != null) {
+            boolean isAlice = "alice".equals(config.getMockMode());
+            try {
+                Database db = new Database(MockDataSeeder.userIdFor(isAlice));
+                db.init();
+                MockDataSeeder.seed(db, isAlice);
+            } catch (Exception e) {
+                throw new RuntimeException("Failed to initialize mock database for " + config.getMockMode(), e);
+            }
+        }
         UserProfileModel userModel = new UserProfileModel();
         ContactListModel contactListModel = new ContactListModel();
         NetworkManager networkManager = new NetworkManager(config);
