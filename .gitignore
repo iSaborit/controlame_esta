@@ -21,3 +21,4 @@ Thumbs.db
 # Personal tooling (tuxedo todo.txt)
 todo.txt
 done.txt
+*.db
