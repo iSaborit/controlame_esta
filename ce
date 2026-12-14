@@ -5,7 +5,7 @@ local mvn = is_windows and "mvn.cmd" or "mvn"
 
 local is_cli = false
 local is_test = false
-local port = nil
+local mvn_flags = {}
 local pass_args = {}
 
 local i = 1
@@ -18,14 +18,23 @@ while i <= #arg do
         table.insert(pass_args, a)
     elseif a == "-p" or a == "--port" then
         i = i + 1
-        port = arg[i]
+        if arg[i] then
+            table.insert(mvn_flags, string.format("-Dport=%s", arg[i]))
+        end
+    elseif a == "-m" or a == "--mock" then
+        i = i + 1
+        if arg[i] then
+            table.insert(mvn_flags, string.format("-Dmock=%s", arg[i]))
+        end
+    elseif a:match("^%-D.+") then
+        table.insert(mvn_flags, a)
     else
         table.insert(pass_args, a)
     end
     i = i + 1
 end
 
-local port_flag = port and string.format("-Dport=%s ", port) or ""
+local mvn_flags_str = #mvn_flags > 0 and (table.concat(mvn_flags, " ") .. " ") or ""
 local args_str = table.concat(pass_args, " ")
 
 local cmd
@@ -36,11 +45,11 @@ if is_test then
         cmd = string.format('%s test & p1=$!; lua e2e_test.lua & p2=$!; wait $p1; s1=$?; wait $p2; s2=$?; exit $((s1 != 0 || s2 != 0))', mvn)
     end
 elseif is_cli then
-    cmd = string.format('%s -q %sexec:java -Dexec.mainClass="app.Main" -Dexec.args="%s"', mvn, port_flag, args_str)
+    cmd = string.format('%s -q %sexec:java -Dexec.mainClass="app.Main" -Dexec.args="%s"', mvn, mvn_flags_str, args_str)
 elseif #args_str > 0 then
-    cmd = string.format('%s -q %sjavafx:run -Djavafx.args="%s"', mvn, port_flag, args_str)
+    cmd = string.format('%s -q %sjavafx:run -Djavafx.args="%s"', mvn, mvn_flags_str, args_str)
 else
-    cmd = string.format("%s -q %sjavafx:run", mvn, port_flag)
+    cmd = string.format("%s -q %sjavafx:run", mvn, mvn_flags_str)
 end
 
 local ok, _, code = os.execute(cmd)
